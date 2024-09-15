@@ -1,8 +1,5 @@
-function CpuControl(props: { onClick: () => void }) {
-    return <button onClick={() => {
-        stepCpu();
-        props.onClick?.();
-    }}>Step</button>
+function CpuControl(props: { onStepClick: () => void }) {
+    return <button onClick={props.onStepClick}>Step</button>
 }
 
 export default CpuControl

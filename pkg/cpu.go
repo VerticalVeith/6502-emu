@@ -184,6 +184,34 @@ func (cpu *Cpu) EOR(src word) {
 	cpu.AC = m
 }
 
+func (cpu *Cpu) ADC(src word) {
+	m := cpu.ReadByte(src)
+	tmp := word(m) + word(cpu.AC)
+	if cpu.SR.Has(Carry) {
+		tmp += 1
+	}
+
+	cpu.SR.Set(Zero, m == 0)
+
+	if cpu.SR.Has(Decimal) {
+		panic("not implementd")
+		// 	if (((A & 0xF) + (m & 0xF) + (IF_CARRY() ? 1 : 0)) > 9) tmp += 6;
+		// 	SET_NEGATIVE(tmp & 0x80);
+		// 	SET_OVERFLOW(!((A ^ m) & 0x80) && ((A ^ tmp) & 0x80));
+		// 	if (tmp > 0x99)
+		// 	{
+		// 		tmp += 96;
+		// 	}
+		// 	SET_CARRY(tmp > 0x99);
+	} else {
+		cpu.SR.Set(Negative, m&0x80 != 0)
+		cpu.SR.Set(Carry, tmp > 0xFF)
+		cpu.SR.Set(Overflow, !((cpu.AC^m)&0x80 > 0) && ((cpu.AC^byte(tmp))&0x80 > 0))
+	}
+
+	cpu.AC = byte(tmp)
+}
+
 type Cpu struct {
 	Memory         [0x10000]byte
 	PC             word
@@ -192,9 +220,10 @@ type Cpu struct {
 	Instructions   [256]Instr
 }
 
-func NewCpu() Cpu {
-	cpu := Cpu{PC: 0}
+func NewCpu() *Cpu {
+	cpu := new(Cpu)
 	cpu.Instructions = GetInstructionSet(cpu)
+	cpu.Reset()
 	return cpu
 }
 
@@ -202,7 +231,7 @@ func (cpu *Cpu) Reset() {
 	for i := range cpu.Memory {
 		cpu.Memory[i] = 0
 	}
-
+	cpu.PC = 0
 	cpu.XR = 0
 	cpu.YR = 0
 	cpu.SP = 0xFD
@@ -220,7 +249,7 @@ func (cpu *Cpu) ReadByte(loc word) byte {
 }
 
 func (cpu *Cpu) ReadWord(loc word) word {
-	return word(cpu.ReadByte(loc + 1))<<8 | word(cpu.ReadByte(loc))
+	return word(cpu.ReadByte(loc+1))<<8 | word(cpu.ReadByte(loc))
 }
 
 func (cpu *Cpu) WriteByte(loc word, val byte) {
@@ -243,7 +272,7 @@ func IllegalAddr() word {
 func IllegalOp(word) {
 }
 
-func GetInstructionSet(cpu Cpu) [256]Instr {
+func GetInstructionSet(cpu *Cpu) [256]Instr {
 	var instructions [256]Instr
 	illegal := Instr{IllegalAddr, IllegalOp}
 	for i := 0; i < 256; i++ {
@@ -255,6 +284,8 @@ func GetInstructionSet(cpu Cpu) [256]Instr {
 	instructions[0x31] = Instr{cpu.AddrIndexedYIndirect, cpu.AND}
 	instructions[0x41] = Instr{cpu.AddrIndexedXIndirect, cpu.EOR}
 	instructions[0x51] = Instr{cpu.AddrIndexedYIndirect, cpu.EOR}
+	instructions[0x61] = Instr{cpu.AddrIndexedXIndirect, cpu.ADC}
+	instructions[0x71] = Instr{cpu.AddrIndexedYIndirect, cpu.ADC}
 
 	instructions[0x05] = Instr{cpu.AddrZeroPage, cpu.ORA}
 	instructions[0x15] = Instr{cpu.AddrIndexedXZeroPage, cpu.ORA}
@@ -262,6 +293,8 @@ func GetInstructionSet(cpu Cpu) [256]Instr {
 	instructions[0x35] = Instr{cpu.AddrIndexedXZeroPage, cpu.AND}
 	instructions[0x45] = Instr{cpu.AddrZeroPage, cpu.EOR}
 	instructions[0x55] = Instr{cpu.AddrIndexedXZeroPage, cpu.EOR}
+	instructions[0x65] = Instr{cpu.AddrZeroPage, cpu.ADC}
+	instructions[0x75] = Instr{cpu.AddrIndexedXZeroPage, cpu.ADC}
 
 	instructions[0x09] = Instr{cpu.AddrImmediate, cpu.ORA}
 	instructions[0x19] = Instr{cpu.AddrIndexedYAbsolute, cpu.ORA}
@@ -269,6 +302,8 @@ func GetInstructionSet(cpu Cpu) [256]Instr {
 	instructions[0x39] = Instr{cpu.AddrIndexedYAbsolute, cpu.AND}
 	instructions[0x49] = Instr{cpu.AddrImmediate, cpu.EOR}
 	instructions[0x59] = Instr{cpu.AddrIndexedYAbsolute, cpu.EOR}
+	instructions[0x69] = Instr{cpu.AddrImmediate, cpu.ADC}
+	instructions[0x79] = Instr{cpu.AddrIndexedYAbsolute, cpu.ADC}
 
 	instructions[0x0D] = Instr{cpu.AddrAbsolute, cpu.ORA}
 	instructions[0x1D] = Instr{cpu.AddrIndexedXAbsolute, cpu.ORA}
@@ -276,6 +311,8 @@ func GetInstructionSet(cpu Cpu) [256]Instr {
 	instructions[0x3D] = Instr{cpu.AddrIndexedXAbsolute, cpu.AND}
 	instructions[0x5D] = Instr{cpu.AddrAbsolute, cpu.EOR}
 	instructions[0x6D] = Instr{cpu.AddrIndexedXAbsolute, cpu.EOR}
+	instructions[0x6D] = Instr{cpu.AddrAbsolute, cpu.ADC}
+	instructions[0x7D] = Instr{cpu.AddrIndexedXAbsolute, cpu.ADC}
 
 	return instructions
 }

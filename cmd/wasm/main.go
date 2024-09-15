@@ -18,7 +18,7 @@ func refreshJsState() {
 		byte(unit.SR),
 		unit.AC, unit.XR, unit.YR,
 	}
-	
+
 	js.CopyBytesToJS(cpuStateJs, cpuState)
 	js.CopyBytesToJS(memoryMapJs, unit.Memory[:])
 }
@@ -45,6 +45,11 @@ func registerCallbacks() {
 
 func main() {
 	unit.Reset()
+	unit.Memory[0x0000] = 0x69
+	unit.Memory[0x0001] = 0x69
+	unit.Memory[0x0002] = 0x69
+	unit.Memory[0x0003] = 0x69
+	unit.Memory[0x0004] = 0x69
 	refreshJsState()
 
 	c := make(chan struct{}, 0)

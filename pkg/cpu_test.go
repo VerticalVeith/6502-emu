@@ -2,6 +2,7 @@ package cpu
 
 import (
 	"testing"
+
 	"github.com/stretchr/testify/assert"
 )
 
@@ -44,4 +45,24 @@ func TestReads(t *testing.T) {
 	assert.EqualValues(t, cpu.ReadWord(0xFFFF), 0x0109)
 
 	assert.Equal(t, memCopy, cpu.Memory)
+}
+
+func TestSimpleADC(t *testing.T) {
+	cpu := NewCpu()
+	cpu.Memory[0x0000] = 0x69
+	cpu.Memory[0x0001] = 0x1
+	cpu.Memory[0x0002] = 0x69
+	cpu.Memory[0x0003] = 0x10
+
+	cpu.Step()
+
+	if cpu.AC != 1 || cpu.PC != 2 {
+		t.Errorf("expected AC to be 1 and PC to be 2, but got AC: %q PC: %q", cpu.AC, cpu.PC)
+	}
+
+	cpu.Step()
+
+	if cpu.AC != 1 || cpu.PC != 2 {
+		t.Errorf("expected AC to be 11 and PC to be 4, but got AC: %q PC: %q", cpu.AC, cpu.PC)
+	}
 }

@@ -8,9 +8,8 @@ function row(memoryMap: Uint8Array, row: number) {
     return <p>{mapped.join(" ")}</p>
 }
 
-function MemoryView() {
-    var memoryMap = getMemory()
-    return rowIndexArray.map((_, i) => row(memoryMap, i))
+function MemoryView(props: { memory: Uint8Array }) {
+    return rowIndexArray.map((_, i) => row(props.memory, i))
 }
 
 export default MemoryView
