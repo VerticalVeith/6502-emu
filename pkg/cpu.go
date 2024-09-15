@@ -41,7 +41,7 @@ func (cpu *Cpu) AddrAccumulator() word {
 // IMM
 func (cpu *Cpu) AddrImmediate() word {
 	cpu.PC++
-	return cpu.PC
+	return cpu.PC - 1
 }
 
 // ABS

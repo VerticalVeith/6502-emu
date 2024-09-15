@@ -47,7 +47,7 @@ func TestReads(t *testing.T) {
 	assert.Equal(t, memCopy, cpu.Memory)
 }
 
-func TestSimpleADC(t *testing.T) {
+func TestADCImm(t *testing.T) {
 	cpu := NewCpu()
 	cpu.Memory[0x0000] = 0x69
 	cpu.Memory[0x0001] = 0x1
@@ -56,13 +56,11 @@ func TestSimpleADC(t *testing.T) {
 
 	cpu.Step()
 
-	if cpu.AC != 1 || cpu.PC != 2 {
-		t.Errorf("expected AC to be 1 and PC to be 2, but got AC: %q PC: %q", cpu.AC, cpu.PC)
-	}
+	assert.EqualValues(t, 0x1, cpu.AC, "AC has the wrong value")
+	assert.EqualValues(t, 0x2, cpu.PC, "PC has the wrong value")
 
 	cpu.Step()
 
-	if cpu.AC != 1 || cpu.PC != 2 {
-		t.Errorf("expected AC to be 11 and PC to be 4, but got AC: %q PC: %q", cpu.AC, cpu.PC)
-	}
+	assert.EqualValues(t, 0x11, cpu.AC, "AC has the wrong value")
+	assert.EqualValues(t, 0x4, cpu.PC, "PC has the wrong value")
 }
