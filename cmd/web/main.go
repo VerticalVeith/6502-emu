@@ -8,11 +8,12 @@ import (
 
 var (
     listen = flag.String("listen", ":8080", "listen address")
-    dir    = flag.String("dir", "./web/static", "directory to serve")
+    dir    = flag.String("dir", "./static", "directory to serve")
 )
 
 func main() {
     flag.Parse()
     log.Printf("listening on %q...", *listen)
+    log.Printf("serving %q", *dir)
     log.Fatal(http.ListenAndServe(*listen, http.FileServer(http.Dir(*dir))))
 }
