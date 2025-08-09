@@ -2,6 +2,8 @@ import { toHex } from "../util/converter";
 
 const rowIndexArray = Array(0xF).fill(undefined)
 
+
+
 function row(memoryMap: Uint8Array, row: number) {
     const offset = row * 0xF;
     const mapped = Array.from(memoryMap.slice(offset, offset + 0xF)).map(x => toHex(x, 2))
